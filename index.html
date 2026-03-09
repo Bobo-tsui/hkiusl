@@ -81,6 +81,7 @@
     const UserPlus = (props) => <Icon name="user-plus" {...props} />;
     const Instagram = (props) => <Icon name="instagram" {...props} />;
     const Linkedin = (props) => <Icon name="linkedin" {...props} />;
+    const Clock = (props) => <Icon name="clock" {...props} />;
 
     // --- 翻譯數據 ---
     const translations = {
@@ -104,20 +105,22 @@
           dateLabel: "日期",
           dateVal: "2026年4月11-12日 (六/日)",
           locLabel: "地點",
-          locVal: "香港都會大學 / 柴灣青年廣場 4樓（暫定）",
+          locVal: "香港都會大學主校園 A-101 // 柴灣青年廣場 民青局賽馬會青立方",
           partLabel: "預計參加人數",
           partVal: "150+ 位跨校精英",
+          deadlineLabel: "報名截止日期",
+          deadlineVal: "即將公佈 (TBC)",
           cta: "成為合辦機構/贊助",
           participantBtn: "立即報名參賽",
           docBtn: "查看資助確認信"
         },
         about: {
           title: "不只是比賽，更是創業模擬器",
-          desc: <React.Fragment>我們填補學界「比賽前」的空白。透過兩天的高強度實戰，讓學生掌握 Design Thinking、商業模式畫布 (BMC) 及 Pitching 技巧，為未來申請 <span className="font-bold text-blue-600">各大學創業基金、HKSTP Ideation 及 Cyberport CCMF</span> 等計劃做好充分準備。</React.Fragment>,
+          desc: <React.Fragment>我們填補學界「比賽前」的空白。透過兩天的高強度實戰，讓學生掌握 Design Thinking、商業模式畫布 (BMC) 及 Pitching 技巧，為未來申請 <span className="font-bold text-blue-600">各大學創業基金、HKSTP Ideation 及 Cyberport CCMF</span> 等計劃做好充分準備。<br/><br/><span className="inline-flex items-center px-2 py-1 rounded bg-blue-50 text-blue-700 font-semibold text-sm mb-2">👨‍🎓 學生發起・跨校共創</span><br/>本活動完全由學生發起，並由來自香港都會大學 (HKMU)、香港理工大學 (PolyU) 及香港城市大學 (CityU) 的學生團隊主導策劃。</React.Fragment>,
           cards: [
             { title: "跨校連結", desc: "匯聚全港大專院校精英，打破校園界限，組建跨學科夢幻團隊。" },
             { title: "實戰導向", desc: "拒絕紙上談兵。從構思到路演，導師全程指導，產出可執行的商業計劃。" },
-            { title: "資源對接", desc: "優秀隊伍將獲推薦至各類種子基金 (Seed Fund) 及孵化計劃面試指導。" }
+            { title: "資源對接準備", desc: "協助優秀隊伍裝備自己，提升未來申請各類種子基金 (Seed Fund) 及孵化計劃的競爭力，並分享實用的面試經驗。" }
           ]
         },
         speakers: {
@@ -226,20 +229,22 @@
           dateLabel: "Date",
           dateVal: "Apr 11-12, 2026 (Sat/Sun)",
           locLabel: "Venue",
-          locVal: "HKMU / 4/F, Youth Square (TBC)",
+          locVal: "HKMU Main Campus A-101 // HYAB JC Y Cube @ Youth Square (Chai Wan)",
           partLabel: "Scale",
           partVal: "150+ Top Talents",
+          deadlineLabel: "Application Deadline",
+          deadlineVal: "To Be Announced (TBC)",
           cta: "Become a Partner/Sponsor",
           participantBtn: "Register as Participant",
           docBtn: "View Funding Letter"
         },
         about: {
           title: "More Than a Competition: A Startup Simulator",
-          desc: <React.Fragment>We fill the gap before the "competition". Through a 2-day intensive bootcamp, students master Design Thinking, Business Model Canvas (BMC), and Pitching skills, preparing them for <span className="font-bold text-blue-600">University Funds, HKSTP Ideation, and Cyberport CCMF</span>.</React.Fragment>,
+          desc: <React.Fragment>We fill the gap before the "competition". Through a 2-day intensive bootcamp, students master Design Thinking, Business Model Canvas (BMC), and Pitching skills, preparing them for <span className="font-bold text-blue-600">University Funds, HKSTP Ideation, and Cyberport CCMF</span>.<br/><br/><span className="inline-flex items-center px-2 py-1 rounded bg-blue-50 text-blue-700 font-semibold text-sm mb-2">👨‍🎓 Student-Initiated</span><br/>This event is entirely student-initiated and spearheaded by a student committee from Hong Kong Metropolitan University (HKMU), The Hong Kong Polytechnic University (PolyU), and City University of Hong Kong (CityU).</React.Fragment>,
           cards: [
             { title: "Cross-University", desc: "Gathering elites from all HK universities to form cross-disciplinary dream teams." },
             { title: "Action-Oriented", desc: "No empty talk. From ideation to pitching, mentors guide you to produce actionable business plans." },
-            { title: "Resource Connection", desc: "Top teams will be recommended for Seed Fund interviews and incubation programs." }
+            { title: "Resource Preparation", desc: "We help outstanding teams equip themselves to enhance their competitiveness for future Seed Fund and incubation program applications, sharing valuable interview insights." }
           ]
         },
         speakers: {
@@ -418,6 +423,14 @@
                     <div>
                       <p className="text-xs text-blue-200">{t.hero.partLabel}</p>
                       <p className="font-semibold">{t.hero.partVal}</p>
+                    </div>
+                  </div>
+                  {/* Deadline Block */}
+                  <div className="flex items-center bg-white/10 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/20">
+                    <Clock className="w-5 h-5 mr-3 text-orange-400" />
+                    <div>
+                      <p className="text-xs text-blue-200">{t.hero.deadlineLabel}</p>
+                      <p className="font-semibold">{t.hero.deadlineVal}</p>
                     </div>
                   </div>
                 </div>

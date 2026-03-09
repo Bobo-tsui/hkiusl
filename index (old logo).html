@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HK Inter-University Startup Launchpad 2026</title>
+  
+  <!-- 1. 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 2. 引入 React 和 ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- 3. 引入 Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- 4. 引入 Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html { 
+      scroll-behavior: smooth; 
+      scroll-padding-top: 80px; 
+    }
+    body { -webkit-font-smoothing: antialiased; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- 圖標組件封裝 ---
+    const Icon = ({ name, className }) => {
+      const iconRef = useRef(null);
+      useEffect(() => {
+        if (iconRef.current) {
+          lucide.createIcons({
+            root: iconRef.current.parentNode,
+            nameAttr: 'data-lucide',
+            attrs: { class: className }
+          });
+        }
+      }, [name, className]);
+      return <i ref={iconRef} data-lucide={name} className={className}></i>;
+    };
+
+    // 定義圖標
+    const Calendar = (props) => <Icon name="calendar" {...props} />;
+    const MapPin = (props) => <Icon name="map-pin" {...props} />;
+    const Users = (props) => <Icon name="users" {...props} />;
+    const Lightbulb = (props) => <Icon name="lightbulb" {...props} />;
+    const Target = (props) => <Icon name="target" {...props} />;
+    const Award = (props) => <Icon name="award" {...props} />;
+    const ArrowRight = (props) => <Icon name="arrow-right" {...props} />;
+    const CheckCircle2 = (props) => <Icon name="check-circle-2" {...props} />;
+    const Briefcase = (props) => <Icon name="briefcase" {...props} />;
+    const HeartHandshake = (props) => <Icon name="heart-handshake" {...props} />;
+    const Mic = (props) => <Icon name="mic" {...props} />;
+    const Star = (props) => <Icon name="star" {...props} />;
+    const Globe = (props) => <Icon name="globe" {...props} />;
+    const Rocket = (props) => <Icon name="rocket" {...props} />;
+    const Trophy = (props) => <Icon name="trophy" {...props} />;
+    const GraduationCap = (props) => <Icon name="graduation-cap" {...props} />;
+    const Mail = (props) => <Icon name="mail" {...props} />;
+    const Phone = (props) => <Icon name="phone" {...props} />;
+    const FileText = (props) => <Icon name="file-text" {...props} />;
+    const UserPlus = (props) => <Icon name="user-plus" {...props} />;
+
+    // --- 翻譯數據 ---
+    const translations = {
+      zh: {
+        banner: {
+          prefix: "本計劃由",
+          fund: "新昌－葉庚年教育基金聯合學生項目基金 Hsin Chong – K.N. Godfrey Yeh Education Fund for Joint Student Projects (2025/26)",
+          suffix: "資助"
+        },
+        nav: {
+          about: "關於活動",
+          schedule: "日程表",
+          speakers: "星級嘉賓",
+          contact: "立即聯絡",
+          langBtn: "EN"
+        },
+        hero: {
+          badge: "2026年度學界盛事",
+          title: <React.Fragment>香港跨大專<br/>技術經理人實戰營 2026</React.Fragment>,
+          subtitle: <React.Fragment>Hong Kong Inter-University Startup Launchpad 2026<br/>由基金資助，連結全港頂尖學子。兩天高強度實戰，從 Idea 到 Pitching，孵化下一個獨角獸。</React.Fragment>,
+          dateLabel: "日期",
+          dateVal: "2026年4月11-12日 (六/日)",
+          locLabel: "地點",
+          locVal: "香港都會大學 / 柴灣青年廣場 4樓（暫定）",
+          partLabel: "預計參加人數",
+          partVal: "150+ 位跨校精英",
+          cta: "成為合辦機構/贊助",
+          participantBtn: "立即報名參賽",
+          docBtn: "查看資助確認信"
+        },
+        about: {
+          title: "不只是比賽，更是創業模擬器",
+          desc: <React.Fragment>我們填補學界「比賽前」的空白。透過兩天的高強度實戰，讓學生掌握 Design Thinking、商業模式畫布 (BMC) 及 Pitching 技巧，為未來申請 <span className="font-bold text-blue-600">各大學創業基金、HKSTP Ideation 及 Cyberport CCMF</span> 等計劃做好充分準備。</React.Fragment>,
+          cards: [
+            { title: "跨校連結", desc: "匯聚全港大專院校精英，打破校園界限，組建跨學科夢幻團隊。" },
+            { title: "實戰導向", desc: "拒絕紙上談兵。從構思到路演，導師全程指導，產出可執行的商業計劃。" },
+            { title: "資源對接", desc: "優秀隊伍將獲推薦至各類種子基金 (Seed Fund) 及孵化計劃面試指導。" }
+          ]
+        },
+        speakers: {
+          title: "星級嘉賓親身分享",
+          desc: <React.Fragment>我們不談空泛理論。本次活動特別邀請曾在 <span className="font-bold text-blue-700">HKSTP (香港科技園)、Cyberport (數碼港) 及各大學創業比賽</span> 中獲獎的創辦人 (Founders)。</React.Fragment>,
+          points: [
+            "分享從 0 到 1 的真實創業歷程",
+            "解構獲取 Funding 的關鍵 Pitching 技巧",
+            "提供最貼地的行業見解與避坑指南"
+          ],
+          cards: [
+            { tag: "HKSTP", title: "科技園培育公司創辦人", sub: "分享 Deep Tech 創業路" },
+            { tag: "Cyberport", title: "數碼港 CCMF 得主", sub: "拆解數碼娛樂與 FinTech" },
+            { tag: "University", title: "大學基金得獎團隊", sub: "大學生創業實戰經驗" }
+          ]
+        },
+        schedule: {
+          title: "兩天高強度實戰日程（暫定）",
+          subtitle: "從早到晚，沈浸式體驗創業全流程",
+          day1: {
+            title: "Day 1: 團隊組建與構思 (Ideation)",
+            date: "4月11日 (星期六)",
+            am: { time: "10:00 - 13:00", title: "上午時段：破冰與組隊", desc: "開幕禮、嘉賓分享、跨校分組與團隊建設 (Team Building)" },
+            pm: { time: "14:00 - 18:00", title: "下午時段：痛點分析與方案設計", desc: "Design Thinking 工作坊、導師指導、初步方案構思" }
+          },
+          day2: {
+            title: "Day 2: 商業模式與路演 (Pitching)",
+            date: "4月12日 (星期日)",
+            am: { time: "10:00 - 13:00", title: "上午時段：商業模式打磨", desc: "Business Model Canvas 實戰、Pitch Deck 製作指導" },
+            pm: { time: "14:00 - 18:00", title: "下午時段：決賽路演與頒獎", desc: "各組成果展示 (Final Pitch)、評審點評、頒獎典禮與 Networking" }
+          }
+        },
+        themes: {
+          title: "四大核心賽道",
+          items: ["AI 與數字經濟", "大健康與生物科技", "智慧城市", "文創與設計"]
+        },
+        partnership: {
+          title: "加入我們 / 攜手共創",
+          subtitle: "無論你是想挑戰自我的大專生，還是希望支持青年創新的機構，我們都歡迎你！",
+          studentSection: "給大專生",
+          orgSection: "給機構與企業",
+          participant: {
+            title: "致：全港大專生 (參賽者)",
+            subtitle: "挑戰 48 小時從 Idea 到 Pitching",
+            col1Title: "活動亮點：",
+            col1Items: ["Design Thinking & BMC 工作坊", "星級導師親身指導", "向業界專業評審 Pitching"],
+            col2Title: "你將獲得：",
+            col2Items: ["結識跨院校的創業夥伴", "豐富履歷，為申請創業基金鋪路", "贏取豐富獎品及孵化器面試機會"],
+            cta: "立即報名參賽",
+            link: "https://form.jotform.com/260611266654052"
+          },
+          oc: {
+            title: "致：熱血大專生 (籌委 / Helpers)",
+            subtitle: "加入籌委會或成為活動幹事，共同策劃年度盛事",
+            col1Title: "你的角色：",
+            col1Items: ["協助活動前期策劃與宣傳", "聯絡嘉賓、講者與贊助商", "活動現場統籌與支援"],
+            col2Title: "你將獲得：",
+            col2Items: ["珍貴的大型活動籌辦經驗", "擴闊跨院校及業界人脈", "獲頒發「活動籌委/幹事證書」"],
+            cta: "報名成為 OC / Helper",
+            link: "https://form.jotform.com/260610919201044"
+          },
+          co: {
+            title: "致：各大專院校學生組織 / 學會",
+            subtitle: "成為我們的核心合作夥伴，共同策劃年度盛事",
+            col1Title: "合作形式：",
+            col1Items: ["協助活動宣傳與招募", "提供活動現場人手支援 (Helpers)", "推薦優秀會員參與"],
+            col2Title: "你們將獲得：",
+            col2Items: ["機構 Logo 列入「合辦機構」名單", "核心成員獲頒發「活動策劃證書」", "會員優先錄取及報名費減免"],
+            cta: "電郵聯絡我們合辦"
+          },
+          sp: {
+            title: "致：企業 / 孵化器 / 投資人",
+            subtitle: "支持青年創新，發掘早期潛力項目",
+            col1Title: "我們尋求：",
+            col1Items: ["獎品贊助 (電子產品、雲端 Credit、書券)", "專業評審與導師 (Mentors & Judges)", "提供實習或面試機會"],
+            col2Title: "回報權益：",
+            col2Items: ["全渠道品牌曝光 (海報、網站、現場)", "擔任決賽評審，直接接觸頂尖人才", "履行企業社會責任 (CSR)"],
+            cta: "電郵聯絡我們贊助"
+          }
+        },
+        contact: {
+          title: "準備好加入我們了嗎？",
+          subtitle: <React.Fragment>無論你是希望合辦活動的學生組織，還是有意支持創新的企業，<br/>我們都期待與你詳談。</React.Fragment>,
+          role: "項目負責人 (Project Leader)",
+          copyright: "© 2026 Hong Kong Inter-University Startup Launchpad Organizing Committee. All rights reserved."
+        }
+      },
+      en: {
+        banner: {
+          prefix: "Funded by",
+          fund: "Hsin Chong – K.N. Godfrey Yeh Education Fund for Joint Student Projects (2025/26)",
+          suffix: ""
+        },
+        nav: {
+          about: "About",
+          schedule: "Schedule",
+          speakers: "Speakers",
+          contact: "Contact Us",
+          langBtn: "中"
+        },
+        hero: {
+          badge: "The Premier Student Event of 2026",
+          title: <React.Fragment>HK Inter-University<br/>Startup Launchpad 2026</React.Fragment>,
+          subtitle: <React.Fragment>Funded by the Foundation, connecting top talents across HK. A 2-day intensive bootcamp from Idea to Pitching, incubating the next unicorn.</React.Fragment>,
+          dateLabel: "Date",
+          dateVal: "Apr 11-12, 2026 (Sat/Sun)",
+          locLabel: "Venue",
+          locVal: "HKMU / 4/F, Youth Square (TBC)",
+          partLabel: "Scale",
+          partVal: "150+ Top Talents",
+          cta: "Become a Partner/Sponsor",
+          participantBtn: "Register as Participant",
+          docBtn: "View Funding Letter"
+        },
+        about: {
+          title: "More Than a Competition: A Startup Simulator",
+          desc: <React.Fragment>We fill the gap before the "competition". Through a 2-day intensive bootcamp, students master Design Thinking, Business Model Canvas (BMC), and Pitching skills, preparing them for <span className="font-bold text-blue-600">University Funds, HKSTP Ideation, and Cyberport CCMF</span>.</React.Fragment>,
+          cards: [
+            { title: "Cross-University", desc: "Gathering elites from all HK universities to form cross-disciplinary dream teams." },
+            { title: "Action-Oriented", desc: "No empty talk. From ideation to pitching, mentors guide you to produce actionable business plans." },
+            { title: "Resource Connection", desc: "Top teams will be recommended for Seed Fund interviews and incubation programs." }
+          ]
+        },
+        speakers: {
+          title: "Insights from Star Founders",
+          desc: <React.Fragment>We invite founders who have won in <span className="font-bold text-blue-700">HKSTP, Cyberport, and University Competitions</span> to share their real stories.</React.Fragment>,
+          points: [
+            "Sharing the real 0-to-1 startup journey",
+            "Deconstructing key pitching skills for funding",
+            "Providing grounded industry insights and avoiding pitfalls"
+          ],
+          cards: [
+            { tag: "HKSTP", title: "HKSTP Incubatee Founder", sub: "Deep Tech & Hardware" },
+            { tag: "Cyberport", title: "Cyberport CCMF Winner", sub: "FinTech & Digital Ent." },
+            { tag: "University", title: "University Fund Winner", sub: "Student Startup Experience" }
+          ]
+        },
+        schedule: {
+          title: "2-Day Intensive Schedule (Tentative)",
+          subtitle: "Immersive experience of the entire startup process from morning to night.",
+          day1: {
+            title: "Day 1: Team Building & Ideation",
+            date: "Apr 11 (Saturday)",
+            am: { time: "10:00 - 13:00", title: "Morning: Ice Breaking", desc: "Opening Ceremony, Guest Sharing, Cross-U Grouping & Team Building" },
+            pm: { time: "14:00 - 18:00", title: "Afternoon: Pain Point & Solution", desc: "Design Thinking Workshop, Mentoring, Initial Ideation" }
+          },
+          day2: {
+            title: "Day 2: Business Model & Pitching",
+            date: "Apr 12 (Sunday)",
+            am: { time: "10:00 - 13:00", title: "Morning: Business Model", desc: "Business Model Canvas (BMC) Workshop, Pitch Deck Coaching" },
+            pm: { time: "14:00 - 18:00", title: "Afternoon: Final Pitch & Awards", desc: "Group Presentations (Final Pitch), Judges Comments, Awards & Networking" }
+          }
+        },
+        themes: {
+          title: "4 Core Tracks",
+          items: ["AI & Digital Economy", "Health & BioTech", "Smart City", "Creative & Design"]
+        },
+        partnership: {
+          title: "Join Us / Partner With Us",
+          subtitle: "Whether you're a student ready for a challenge or an organization supporting youth innovation, we welcome you!",
+          studentSection: "For Students",
+          orgSection: "For Organizations",
+          participant: {
+            title: "To: HK University Students (Participants)",
+            subtitle: "Challenge yourself from Idea to Pitching in 48 hours.",
+            col1Title: "Highlights:",
+            col1Items: ["Design Thinking & BMC Workshops", "Mentorship from star founders", "Pitch to industry professional judges"],
+            col2Title: "Benefits:",
+            col2Items: ["Meet cross-university startup partners", "Boost your CV for future funding applications", "Win prizes & incubator interview opportunities"],
+            cta: "Register as Participant",
+            link: "https://form.jotform.com/260611266654052"
+          },
+          oc: {
+            title: "To: Passionate Students (OC / Helpers)",
+            subtitle: "Join the Organizing Committee or become a Helper to co-create this event.",
+            col1Title: "Your Role:",
+            col1Items: ["Assist in event planning & promotion", "Liaise with guests, speakers & sponsors", "On-site event coordination & support"],
+            col2Title: "Benefits:",
+            col2Items: ["Valuable experience in organizing large-scale events", "Expand cross-university & industry network", "Certificate of Appreciation (OC/Helper)"],
+            cta: "Apply as OC / Helper",
+            link: "https://form.jotform.com/260610919201044"
+          },
+          co: {
+            title: "To: University Student Societies",
+            subtitle: "Become our core partner and co-organize the event of the year.",
+            col1Title: "Collaboration:",
+            col1Items: ["Assist in promotion and recruitment", "Provide on-site helpers", "Recommend outstanding members"],
+            col2Title: "Benefits:",
+            col2Items: ["Logo listed as 'Co-organizer'", "Certificate of Appreciation for core members", "Priority admission & fee waiver for members"],
+            cta: "Email Us to Co-organize"
+          },
+          sp: {
+            title: "To: Corporates / Incubators / VCs",
+            subtitle: "Support youth innovation and discover early-stage potential.",
+            col1Title: "We Seek:",
+            col1Items: ["Prize Sponsorship (Gadgets, Cloud Credits, Vouchers)", "Professional Mentors & Judges", "Internship or Interview Opportunities"],
+            col2Title: "Benefits:",
+            col2Items: ["Omni-channel Brand Exposure", "Serve as Final Judge to meet top talents", "Fulfill Corporate Social Responsibility (CSR)"],
+            cta: "Email Us to Sponsor"
+          }
+        },
+        contact: {
+          title: "Ready to Join Us?",
+          subtitle: <React.Fragment>Whether you are a student organization or a corporate sponsor,<br/>we look forward to hearing from you.</React.Fragment>,
+          role: "Project Leader",
+          copyright: "© 2026 Hong Kong Inter-University Startup Launchpad Organizing Committee. All rights reserved."
+        }
+      }
+    };
+
+    // --- 主頁面組件 ---
+    const LandingPage = () => {
+      const [lang, setLang] = useState('zh');
+      
+      const t = translations[lang];
+
+      const toggleLang = () => {
+        setLang(prev => prev === 'zh' ? 'en' : 'zh');
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+          {/* Funding Banner */}
+          <div className="bg-slate-900 text-slate-300 text-xs md:text-sm py-2 px-4 text-center border-b border-slate-700">
+            {t.banner.prefix} <span className="text-white font-semibold">{t.banner.fund}</span> {t.banner.suffix}
+          </div>
+
+          {/* Navigation */}
+          <nav className="bg-white shadow-sm sticky top-0 z-50">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between h-16 items-center">
+                {/* LOGO AREA */}
+                <div className="flex items-center gap-2">
+                  <svg width="180" height="45" viewBox="0 0 240 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g transform="translate(10, 5)">
+                      <path d="M25 0C25 0 10 15 10 30C10 38.2843 16.7157 45 25 45C33.2843 45 40 38.2843 40 30C40 15 25 0 25 0Z" fill="#2563EB"/>
+                      <circle cx="25" cy="25" r="5" fill="white"/>
+                      <path d="M15 38L10 48L25 42L40 48L35 38" fill="#F97316"/>
+                      <path d="M5 20H0M5 30H0M45 20H50M45 30H50" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <text x="65" y="32" font-family="Arial, sans-serif" font-weight="bold" font-size="28" fill="#1E293B">HKIUSL <tspan fill="#2563EB">2026</tspan></text>
+                    <text x="65" y="48" font-family="Arial, sans-serif" font-size="10" fill="#64748B" letter-spacing="0.5">INTER-UNI STARTUP LAUNCHPAD</text>
+                  </svg>
+                </div>
+
+                <div className="flex items-center space-x-4 md:space-x-8">
+                  <div className="hidden md:flex space-x-8">
+                    <a href="#about" className="text-slate-600 hover:text-blue-600 transition">{t.nav.about}</a>
+                    <a href="#schedule" className="text-slate-600 hover:text-blue-600 transition">{t.nav.schedule}</a>
+                    <a href="#speakers" className="text-slate-600 hover:text-blue-600 transition">{t.nav.speakers}</a>
+                    <a href="mailto:bobo.tsuipuichi@gmail.com" className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">{t.nav.contact}</a>
+                  </div>
+                  {/* Language Switcher */}
+                  <button 
+                    onClick={toggleLang}
+                    className="flex items-center px-3 py-1 border border-slate-300 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition"
+                  >
+                    <Globe className="w-4 h-4 mr-1" />
+                    {t.nav.langBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          {/* Hero Section */}
+          <div className="relative bg-gradient-to-r from-blue-900 to-indigo-800 text-white overflow-hidden">
+            <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+              <div className="md:w-3/4">
+                <div className="inline-flex items-center px-3 py-1 bg-orange-500 rounded-full text-white text-sm font-semibold mb-6 shadow-lg">
+                  <Star className="w-4 h-4 mr-1 fill-current" /> {t.hero.badge}
+                </div>
+                <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                  {t.hero.title}
+                </h1>
+                <p className="text-xl text-blue-100 mb-8 max-w-2xl">
+                  {t.hero.subtitle}
+                </p>
+                
+                <div className="flex flex-wrap gap-4 mb-10">
+                  {/* Date Block */}
+                  <div className="flex items-center bg-white/10 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/20">
+                    <Calendar className="w-5 h-5 mr-3 text-orange-400" />
+                    <div>
+                      <p className="text-xs text-blue-200">{t.hero.dateLabel}</p>
+                      <p className="font-semibold">{t.hero.dateVal}</p>
+                    </div>
+                  </div>
+                  {/* Location Block */}
+                  <div className="flex items-center bg-white/10 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/20">
+                    <MapPin className="w-5 h-5 mr-3 text-orange-400" />
+                    <div>
+                      <p className="text-xs text-blue-200">{t.hero.locLabel}</p>
+                      <p className="font-semibold">{t.hero.locVal}</p>
+                    </div>
+                  </div>
+                  {/* Participants Block */}
+                  <div className="flex items-center bg-white/10 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/20">
+                    <Users className="w-5 h-5 mr-3 text-orange-400" />
+                    <div>
+                      <p className="text-xs text-blue-200">{t.hero.partLabel}</p>
+                      <p className="font-semibold">{t.hero.partVal}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-4">
+                  {/* 報名參賽按鈕 */}
+                  <a href="https://form.jotform.com/260611266654052" target="_blank" className="px-6 py-3 bg-green-500 text-white font-bold rounded-lg hover:bg-green-600 transition shadow-lg hover:shadow-xl flex items-center">
+                    {t.hero.participantBtn} <ArrowRight className="ml-2 w-4 h-4" />
+                  </a>
+                  
+                  {/* 成為合辦機構/贊助按鈕 */}
+                  <a href="#partnership" className="px-6 py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition shadow-lg hover:shadow-xl flex items-center">
+                    {t.hero.cta} <ArrowRight className="ml-2 w-4 h-4" />
+                  </a>
+                  
+                  {/* PDF Download Button */}
+                  <a href="./confirmation.pdf" target="_blank" className="px-6 py-3 bg-white/10 backdrop-blur-md text-white border border-white/30 font-bold rounded-lg hover:bg-white/20 transition flex items-center">
+                    <FileText className="mr-2 w-4 h-4" /> {t.hero.docBtn}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* About Section */}
+          <div id="about" className="py-20 bg-white">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-16">
+                <h2 className="text-3xl font-bold text-slate-900 mb-4">{t.about.title}</h2>
+                <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+                  {t.about.desc}
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="bg-slate-50 p-8 rounded-xl border border-slate-100 hover:shadow-md transition">
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
+                    <Users className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{t.about.cards[0].title}</h3>
+                  <p className="text-slate-600">{t.about.cards[0].desc}</p>
+                </div>
+                <div className="bg-slate-50 p-8 rounded-xl border border-slate-100 hover:shadow-md transition">
+                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-6">
+                    <Target className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{t.about.cards[1].title}</h3>
+                  <p className="text-slate-600">{t.about.cards[1].desc}</p>
+                </div>
+                <div className="bg-slate-50 p-8 rounded-xl border border-slate-100 hover:shadow-md transition">
+                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-6">
+                    <Award className="w-6 h-6 text-orange-600" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{t.about.cards[2].title}</h3>
+                  <p className="text-slate-600">{t.about.cards[2].desc}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Highlights / Speakers Section */}
+          <div id="speakers" className="py-16 bg-slate-50">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-white rounded-2xl p-8 md:p-12 border border-slate-200 flex flex-col md:flex-row items-start justify-between shadow-sm">
+                <div className="md:w-1/2 mb-8 md:mb-0">
+                  <div className="inline-block p-3 bg-blue-100 rounded-full mb-4">
+                    <Mic className="w-8 h-8 text-blue-600" />
+                  </div>
+                  <h2 className="text-3xl font-bold text-slate-900 mb-4">{t.speakers.title}</h2>
+                  <p className="text-lg text-slate-600 mb-6">
+                    {t.speakers.desc}
+                  </p>
+                  <ul className="space-y-3">
+                    {t.speakers.points.map((point, i) => (
+                      <li key={i} className="flex items-center text-slate-700">
+                        <CheckCircle2 className="w-5 h-5 text-green-500 mr-2 shrink-0" /> 
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                
+                <div className="md:w-5/12 w-full flex flex-col gap-4">
+                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 flex items-center shadow-sm hover:shadow-md transition hover:border-blue-200">
+                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4 shrink-0">
+                      <Rocket className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full mb-1 inline-block">{t.speakers.cards[0].tag}</span>
+                      <h4 className="font-bold text-slate-800">{t.speakers.cards[0].title}</h4>
+                      <p className="text-xs text-slate-500">{t.speakers.cards[0].sub}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 flex items-center shadow-sm hover:shadow-md transition hover:border-purple-200">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4 shrink-0">
+                      <Trophy className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full mb-1 inline-block">{t.speakers.cards[1].tag}</span>
+                      <h4 className="font-bold text-slate-800">{t.speakers.cards[1].title}</h4>
+                      <p className="text-xs text-slate-500">{t.speakers.cards[1].sub}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 flex items-center shadow-sm hover:shadow-md transition hover:border-orange-200">
+                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mr-4 shrink-0">
+                      <GraduationCap className="w-6 h-6 text-orange-600" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full mb-1 inline-block">{t.speakers.cards[2].tag}</span>
+                      <h4 className="font-bold text-slate-800">{t.speakers.cards[2].title}</h4>
+                      <p className="text-xs text-slate-500">{t.speakers.cards[2].sub}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Schedule Section */}
+          <div id="schedule" className="py-16 bg-white">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl font-bold text-slate-900 mb-4">{t.schedule.title}</h2>
+                <p className="text-slate-600">{t.schedule.subtitle}</p>
+              </div>
+
+              <div className="space-y-8">
+                {/* Day 1 */}
+                <div className="bg-slate-50 rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-blue-600 text-white px-6 py-3 flex justify-between items-center">
+                    <h3 className="font-bold text-lg">{t.schedule.day1.title}</h3>
+                    <span className="text-blue-100 text-sm">{t.schedule.day1.date}</span>
+                  </div>
+                  <div className="p-6">
+                    <div className="flex items-start mb-6 pb-6 border-b border-slate-200 last:border-0 last:mb-0 last:pb-0">
+                      <div className="w-24 shrink-0 font-semibold text-slate-500">{t.schedule.day1.am.time}</div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-1">{t.schedule.day1.am.title}</h4>
+                        <p className="text-slate-600 text-sm">{t.schedule.day1.am.desc}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="w-24 shrink-0 font-semibold text-slate-500">{t.schedule.day1.pm.time}</div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-1">{t.schedule.day1.pm.title}</h4>
+                        <p className="text-slate-600 text-sm">{t.schedule.day1.pm.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Day 2 */}
+                <div className="bg-slate-50 rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-orange-500 text-white px-6 py-3 flex justify-between items-center">
+                    <h3 className="font-bold text-lg">{t.schedule.day2.title}</h3>
+                    <span className="text-orange-100 text-sm">{t.schedule.day2.date}</span>
+                  </div>
+                  <div className="p-6">
+                    <div className="flex items-start mb-6 pb-6 border-b border-slate-200 last:border-0 last:mb-0 last:pb-0">
+                      <div className="w-24 shrink-0 font-semibold text-slate-500">{t.schedule.day2.am.time}</div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-1">{t.schedule.day2.am.title}</h4>
+                        <p className="text-slate-600 text-sm">{t.schedule.day2.am.desc}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start">
+                      <div className="w-24 shrink-0 font-semibold text-slate-500">{t.schedule.day2.pm.time}</div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 mb-1">{t.schedule.day2.pm.title}</h4>
+                        <p className="text-slate-600 text-sm">{t.schedule.day2.pm.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Themes Section */}
+          <div id="themes" className="py-16 bg-slate-50">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">{t.themes.title}</h2>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="p-6 bg-white rounded-xl text-center border border-slate-200 shadow-sm">
+                  <Lightbulb className="w-8 h-8 mx-auto mb-3 text-yellow-500" />
+                  <h3 className="font-bold">{t.themes.items[0]}</h3>
+                </div>
+                <div className="p-6 bg-white rounded-xl text-center border border-slate-200 shadow-sm">
+                  <HeartHandshake className="w-8 h-8 mx-auto mb-3 text-green-500" />
+                  <h3 className="font-bold">{t.themes.items[1]}</h3>
+                </div>
+                <div className="p-6 bg-white rounded-xl text-center border border-slate-200 shadow-sm">
+                  <MapPin className="w-8 h-8 mx-auto mb-3 text-indigo-500" />
+                  <h3 className="font-bold">{t.themes.items[2]}</h3>
+                </div>
+                <div className="p-6 bg-white rounded-xl text-center border border-slate-200 shadow-sm">
+                  <Briefcase className="w-8 h-8 mx-auto mb-3 text-pink-500" />
+                  <h3 className="font-bold">{t.themes.items[3]}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Partnership Section */}
+          <div id="partnership" className="py-20 bg-white">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-16">
+                <h2 className="text-3xl font-bold text-slate-900 mb-4">{t.partnership.title}</h2>
+                <p className="text-lg text-slate-600">{t.partnership.subtitle}</p>
+              </div>
+
+              {/* --- 學生專區 (Participants & Helpers) --- */}
+              <div className="mb-16">
+                <div className="flex items-center justify-center mb-8">
+                  <div className="h-px bg-slate-200 flex-grow max-w-xs"></div>
+                  <h3 className="text-2xl font-bold text-slate-800 px-4">{t.partnership.studentSection}</h3>
+                  <div className="h-px bg-slate-200 flex-grow max-w-xs"></div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Participant Block */}
+                  <div className="bg-green-50 border border-green-200 rounded-2xl p-8 shadow-sm flex flex-col h-full">
+                    <div className="flex items-center mb-6">
+                      <div className="bg-green-100 p-3 rounded-full mr-4">
+                        <Rocket className="w-6 h-6 text-green-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-slate-900">{t.partnership.participant.title}</h3>
+                        <p className="text-slate-500 text-sm">{t.partnership.participant.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 mb-8 flex-grow">
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.participant.col1Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.participant.col1Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-green-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.participant.col2Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.participant.col2Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-blue-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="text-center md:text-left mt-auto pt-4 border-t border-green-200">
+                      <a href={t.partnership.participant.link} target="_blank" className="inline-flex items-center justify-center w-full px-6 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition shadow-md">
+                        {t.partnership.participant.cta} <ArrowRight className="ml-2 w-4 h-4"/>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* OC / Helper Block */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl p-8 shadow-sm flex flex-col h-full">
+                    <div className="flex items-center mb-6">
+                      <div className="bg-blue-100 p-3 rounded-full mr-4">
+                        <UserPlus className="w-6 h-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-slate-900">{t.partnership.oc.title}</h3>
+                        <p className="text-slate-500 text-sm">{t.partnership.oc.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 mb-8 flex-grow">
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.oc.col1Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.oc.col1Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-green-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.oc.col2Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.oc.col2Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-blue-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="text-center md:text-left mt-auto pt-4 border-t border-blue-200">
+                      <a href={t.partnership.oc.link} target="_blank" className="inline-flex items-center justify-center w-full px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition shadow-md">
+                        {t.partnership.oc.cta} <ArrowRight className="ml-2 w-4 h-4"/>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* --- 機構與企業專區 (Co-organizers & Sponsors) --- */}
+              <div>
+                <div className="flex items-center justify-center mb-8">
+                  <div className="h-px bg-slate-200 flex-grow max-w-xs"></div>
+                  <h3 className="text-2xl font-bold text-slate-800 px-4">{t.partnership.orgSection}</h3>
+                  <div className="h-px bg-slate-200 flex-grow max-w-xs"></div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Co-organizer Block */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col h-full">
+                    <div className="flex items-center mb-6">
+                      <div className="bg-indigo-100 p-3 rounded-full mr-4">
+                        <Users className="w-6 h-6 text-indigo-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-slate-900">{t.partnership.co.title}</h3>
+                        <p className="text-slate-500 text-sm">{t.partnership.co.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 mb-8 flex-grow">
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.co.col1Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.co.col1Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-green-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.co.col2Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.co.col2Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-indigo-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="text-center md:text-left mt-auto pt-4 border-t border-slate-200">
+                      <a href="mailto:bobo.tsuipuichi@gmail.com?subject=Co-organizer%20Inquiry" className="inline-flex items-center justify-center w-full px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition shadow-md">
+                        {t.partnership.co.cta} <ArrowRight className="ml-2 w-4 h-4"/>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Sponsor Block */}
+                  <div id="sponsor-section" className="bg-orange-50 border border-orange-200 rounded-2xl p-8 shadow-sm flex flex-col h-full">
+                    <div className="flex items-center mb-6">
+                      <div className="bg-orange-100 p-3 rounded-full mr-4">
+                        <HeartHandshake className="w-6 h-6 text-orange-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-slate-900">{t.partnership.sp.title}</h3>
+                        <p className="text-slate-500 text-sm">{t.partnership.sp.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 mb-8 flex-grow">
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.sp.col1Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.sp.col1Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-green-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-slate-800 mb-3">{t.partnership.sp.col2Title}</h4>
+                        <ul className="space-y-2">
+                          {t.partnership.sp.col2Items.map((item, i) => (
+                            <li key={i} className="flex items-start"><CheckCircle2 className="w-5 h-5 text-orange-500 mr-2 shrink-0" /> <span className="text-slate-600">{item}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="text-center md:text-left mt-auto pt-4 border-t border-orange-200">
+                      <a href="mailto:bobo.tsuipuichi@gmail.com?subject=Sponsorship%20Inquiry" className="inline-flex items-center justify-center w-full px-6 py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition shadow-md">
+                        {t.partnership.sp.cta} <ArrowRight className="ml-2 w-4 h-4"/>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* CTA / Contact Section */}
+          <div id="contact" className="bg-slate-900 text-white py-16">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <h2 className="text-3xl font-bold mb-6">{t.contact.title}</h2>
+              <p className="text-slate-400 mb-8 text-lg">
+                {t.contact.subtitle}
+              </p>
+              <div className="flex flex-col md:flex-row justify-center items-center gap-6">
+                <div className="bg-slate-800 px-8 py-6 rounded-lg text-left w-full max-w-md border border-slate-700">
+                  <p className="text-sm text-slate-400 mb-1">{t.contact.role}</p>
+                  <p className="text-xl font-bold text-white mb-4">徐沛慈 Bobo Tsui</p>
+                  <div className="space-y-4">
+                    <a href="mailto:bobo.tsuipuichi@gmail.com" className="flex items-center text-slate-300 hover:text-white transition group">
+                      <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center mr-3 group-hover:bg-blue-600 transition">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      bobo.tsuipuichi@gmail.com
+                    </a>
+                    <p className="flex items-center text-slate-300">
+                      <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <Phone className="w-4 h-4" />
+                      </div>
+                      +852 9848 5603
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-12 text-slate-500 text-sm">
+                {t.contact.copyright}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<LandingPage />);
+  </script>
+</body>
+</html>
